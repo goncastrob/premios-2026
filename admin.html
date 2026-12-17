@@ -97,6 +97,7 @@ body{display:flex;flex-direction:column}
   <span class="esp"></span>
   <select id="irA" aria-label="Ir a un premio"></select>
   <button type="button" id="bReabrir" hidden>Reabrir votación</button>
+  <button type="button" id="bSonido" aria-pressed="true">Sonido: sí</button>
   <button type="button" id="bEditar">Editar premios</button>
   <button type="button" id="bFull">Pantalla completa</button>
   <button type="button" id="bSalir">Salir</button>
@@ -180,13 +181,56 @@ function contar() {
   const el = $('sVotos'); if (el) el.textContent = `${n} de ${presentes} votaron`;
 }
 
+/* ---------- sonido (Web Audio, sin archivos) ---------- */
+let audio = null, sonido = true;
+try { sonido = localStorage.getItem('premios-sonido') !== 'no'; } catch (e) {}
+const pintarSonido = () => { $('bSonido').textContent = 'Sonido: ' + (sonido ? 'sí' : 'no'); $('bSonido').setAttribute('aria-pressed', sonido); };
+pintarSonido();
+$('bSonido').onclick = () => { sonido = !sonido; try { localStorage.setItem('premios-sonido', sonido ? 'si' : 'no'); } catch (e) {} pintarSonido(); if (sonido) bip(880, .08); };
+function ac() {
+  if (!audio) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; audio = new C(); }
+  if (audio.state === 'suspended') audio.resume();
+  return audio;
+}
+// el navegador solo deja sonar después de un toque o una tecla
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if (sonido) ac(); }, true));
+function tono(frec, ini, dur, tipo = 'triangle', vol = .2) {
+  const a = ac(); if (!a) return;
+  const t = a.currentTime + ini, o = a.createOscillator(), g = a.createGain();
+  o.type = tipo; o.frequency.value = frec;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .05);
+}
+function bip(frec, dur) { if (sonido) tono(frec, 0, dur, 'sine', .25); }
+function clic() { if (sonido) tono(1000 + Math.random() * 250, 0, .045, 'square', .07); }
+function platillo() {
+  const a = ac(); if (!a) return;
+  const n = a.sampleRate * 1.4, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const src = a.createBufferSource(), hp = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 5000; g.gain.value = .35;
+  src.connect(hp).connect(g).connect(a.destination); src.start();
+}
+function fanfarria() {
+  if (!sonido) return;
+  platillo();
+  // ta-ta-ta-táaa: Do Mi Sol Do, y acorde final
+  [[523, 0, .14], [659, .13, .14], [784, .26, .14]].forEach(([f, i, d]) => { tono(f, i, d, 'sawtooth', .09); tono(f, i, d, 'triangle', .15); });
+  [1047, 784, 659, 523].forEach(f => { tono(f, .4, 1.3, 'sawtooth', .06); tono(f, .4, 1.4, 'triangle', .12); });
+}
+function chicharra() { if (sonido) { tono(150, 0, .6, 'sawtooth', .18); tono(155, 0, .6, 'square', .08); } }
+
 /* ---------- acciones ---------- */
 const abrir = i => {
   const seg = Number(config.segundos) || 0;
-  revelando = false;
+  revelando = false; cerrandoCat = null;
   return set(ref(db, 'estado'), { fase: 'votando', i, cat: catId(i), cierra: seg ? ahora() + seg * 1000 : 0, duracion: seg * 1000 });
 };
-const cerrar = () => update(ref(db, 'estado'), { fase: 'cerrada', cierra: 0 });
+let cerrandoCat = null;
+const cerrar = () => {
+  if (estado?.fase === 'votando' && cerrandoCat !== estado.cat) { cerrandoCat = estado.cat; chicharra(); }
+  return update(ref(db, 'estado'), { fase: 'cerrada', cierra: 0 });
+};
 async function revelar() {
   if (revelando) return; revelando = true;
   const i = estado.i, cat = estado.cat;
@@ -200,6 +244,7 @@ async function revelar() {
     const linea = $('escena').querySelector('.d'); if (linea) linea.hidden = true;
     await girar(box, opcionesDe(config, i));
   }
+  if (g.length) fanfarria();
   await update(ref(db, 'estado'), { fase: 'revelado', ganadores: g });
   revelando = false;
 }
@@ -210,7 +255,7 @@ const girar = (box, nombres) => new Promise(ok => {
   let t = 0, paso = 70, previo = -1;
   const f = () => {
     let k; do { k = Math.floor(Math.random() * nombres.length); } while (nombres.length > 1 && k === previo);
-    previo = k; $('giro').textContent = nombres[k]; $('giroCara').innerHTML = caraHTML(nombres[k], fotos);
+    previo = k; $('giro').textContent = nombres[k]; $('giroCara').innerHTML = caraHTML(nombres[k], fotos); clic();
     t += paso; paso *= 1.09; t < 2800 ? setTimeout(f, paso) : ok();
   };
   f();
@@ -264,6 +309,7 @@ function render(forzar) {
       const cuenta = {}; filas.forEach(x => x.g.forEach(n => cuenta[n] = (cuenta[n] || 0) + 1));
       const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1]);
       const mas = top.length && top[0][1] > 1 ? top.filter(x => x[1] === top[0][1]).map(x => x[0]) : [];
+      fanfarria();
       E.innerHTML = `<p class="eti">Fin de la ceremonia</p><h1>¡Feliz 2027!</h1>
         ${mas.length ? `<p class="d">La figura de la noche: <b class="oro">${mas.map(esc).join(' y ')}</b>, con ${top[0][1]} premios.</p>` : ''}
         <div class="final">${filas.map(x => `<div><b>${esc(x.premio)}</b><span>${x.g.length ? x.g.map(n => caraHTML(n, fotos) + esc(n)).join(' y ') : '—'}</span></div>`).join('')}</div>`;
@@ -280,7 +326,13 @@ function render(forzar) {
     qr($('qr')); contar();
     $('accion').onclick = cerrar;
     if (estado.cierra) {
-      const paso = () => { const r = Math.max(0, estado.cierra - ahora()), el = $('cuenta'); if (!el) return; el.textContent = Math.ceil(r / 1000); el.classList.toggle('poco', r < 6000); };
+      let ultimo = null;
+      const paso = () => {
+        const r = Math.max(0, estado.cierra - ahora()), el = $('cuenta'); if (!el) return;
+        const seg = Math.ceil(r / 1000);
+        if (seg !== ultimo) { if (ultimo !== null && seg > 0 && seg <= 5) bip(seg === 1 ? 990 : 740, .12); ultimo = seg; }
+        el.textContent = seg; el.classList.toggle('poco', r < 6000);
+      };
       paso(); tic = setInterval(paso, 250);
     }
     return;
