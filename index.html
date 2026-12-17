@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premios 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<style>
+main{max-width:560px;margin:0 auto;padding:22px 18px 40px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.centro{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px}
+.centro .trofeo{width:min(48vw,210px)}
+.centro h1{font-size:clamp(40px,11vw,56px);color:var(--oro)}
+.centro h2{font-size:clamp(34px,9vw,48px)}
+.cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.cab .anton{color:var(--oro);font-size:18px}
+.cab .cuenta{font-size:34px}
+.barra{height:6px;background:rgba(255,244,230,.15);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.barra i{display:block;height:100%;background:var(--oro);transition:width .25s linear}
+#premio{font-size:clamp(32px,9vw,46px);color:var(--oro)}
+#desc{color:var(--suave);margin:8px 0 18px;font-size:17px}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.ops button{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:60px;border-radius:16px;border:2px solid rgba(255,244,230,.18);background:rgba(255,244,230,.06);padding:12px 6px 10px;font-weight:500;font-size:15px;line-height:1.2;text-align:center;overflow-wrap:anywhere;transition:transform .15s}
+.ops .cara{width:76px;height:76px}
+.ops button[aria-pressed=true]{transform:scale(1.04)}
+.ops button[aria-pressed=true]{background:var(--oro);border-color:var(--oro);color:var(--os);font-weight:700}
+.ops:has(button:disabled) button:not([aria-pressed=true]){opacity:.5}
+#estadoVoto{margin-top:16px;text-align:center;min-height:3em}
+#vRevelado .ganador{margin:0}
+#revCara{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+#revCara .cara{width:min(62vw,260px);height:min(62vw,260px)}
+#revCara.varios .cara{width:min(30vw,130px);height:min(30vw,130px)}
+#revCara .cara.inic{font-size:72px}
+.ganador{font-size:clamp(44px,13vw,76px)}
+</style>
+</head>
+<body>
+<main>
+  <section class="centro" id="vCarga"><p class="chico">Conectando…</p></section>
+
+  <section class="centro" id="vEspera" hidden>
+    <div class="trofeo" id="trofeo1"></div>
+    <h1 id="titulo">Premios 2026</h1>
+    <p>Ya estás adentro. Mirá la pantalla: cuando arranque cada premio, vas a poder votar desde acá.</p>
+    <p class="chico">El voto es anónimo: nadie ve qué votaste.</p>
+  </section>
+
+  <section id="vVotar" hidden>
+    <div class="cab"><span class="anton" id="num"></span><span class="cuenta" id="cuenta"></span></div>
+    <div class="barra" id="barraT"><i id="barra"></i></div>
+    <h2 id="premio"></h2>
+    <p id="desc"></p>
+    <div class="ops" id="ops"></div>
+    <p id="estadoVoto" class="chico" role="status"></p>
+  </section>
+
+  <section class="centro" id="vCerrada" hidden>
+    <p class="chico" id="cerradaPremio"></p>
+    <h2>Votación cerrada</h2>
+    <p id="cerradaVoto"></p>
+    <p class="chico">Mirá la pantalla para ver quién gana.</p>
+  </section>
+
+  <section class="centro" id="vRevelado" hidden>
+    <p class="anton oro" id="revPremio" style="font-size:22px"></p>
+    <p class="chico">Ganó</p>
+    <div id="revCara"></div>
+    <p class="ganador" id="revGanador"></p>
+  </section>
+
+  <section class="centro" id="vFin" hidden>
+    <div class="trofeo" id="trofeo2"></div>
+    <h2>¡Gracias por votar!</h2>
+    <p>Feliz 2027.</p>
+  </section>
+
+  <section class="centro" id="vError" hidden>
+    <h2>Uy</h2>
+    <p id="error"></p>
+    <button class="btn" type="button" onclick="location.reload()">Reintentar</button>
+  </section>
+</main>
+<canvas id="confeti"></canvas>
+
+<script type="module">
+import { auth, db, $, esc, catId, opcionesDe, confeti, TROFEO, caraHTML } from './comun.js';
+import { signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { ref, onValue, set, onDisconnect } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+
+$('trofeo1').innerHTML = $('trofeo2').innerHTML = TROFEO;
+const vistas = ['vCarga', 'vEspera', 'vVotar', 'vCerrada', 'vRevelado', 'vFin', 'vError'];
+const ver = id => vistas.forEach(v => $(v).hidden = v !== id);
+const fallar = m => { $('error').textContent = m; ver('vError'); };
+
+let uid = null, config = null, estado = null, offset = 0, miVoto = null, offVoto = null, votoCat = null, ultimoRevelado = null, tic = null, enviando = false, fotos = {}, fotosV = 0;
+
+onValue(ref(db, '.info/serverTimeOffset'), s => offset = s.val() || 0);
+
+const timer = setTimeout(() => { if (!config || !estado) fallar('No se pudo conectar. Revisá la señal.'); }, 15000);
+
+onAuthStateChanged(auth, u => {
+  if (!u) return;
+  uid = u.uid;
+  const yo = ref(db, 'presentes/' + uid);
+  set(yo, true).catch(() => {});
+  onDisconnect(yo).remove();
+  onValue(ref(db, 'config'), s => { config = s.val() || {}; pintar(); }, e => fallar(e.message));
+  onValue(ref(db, 'fotos'), s => { fotos = s.val() || {}; fotosV++; pintar(); });
+  onValue(ref(db, 'estado'), s => { estado = s.val() || { fase: 'espera' }; pintar(); }, e => fallar(e.message));
+});
+signInAnonymously(auth).catch(e => fallar('No se pudo entrar: ' + e.message));
+
+function escucharVoto(cat) {
+  if (votoCat === cat) return;
+  if (offVoto) offVoto();
+  votoCat = cat; miVoto = null;
+  offVoto = onValue(ref(db, `votos/${cat}/${uid}`), s => { miVoto = s.val(); pintar(); });
+}
+
+function pintar() {
+  if (!config || !estado || !uid) return;
+  clearTimeout(timer);
+  $('titulo').textContent = config.titulo || 'Premios 2026';
+  const cats = config.categorias || [], i = estado.i ?? 0, c = cats[i] || {};
+  const fase = estado.fase || 'espera';
+  if (fase === 'votando' || fase === 'cerrada') escucharVoto(estado.cat || catId(i));
+
+  if (fase === 'espera') return ver('vEspera');
+  if (fase === 'fin') return ver('vFin');
+
+  if (fase === 'votando') {
+    ver('vVotar');
+    $('num').textContent = `Premio ${i + 1} de ${cats.length}`;
+    $('premio').textContent = c.premio || '';
+    $('desc').textContent = c.desc || '';
+    const ops = opcionesDe(config, i);
+    const clave = i + '|' + fotosV + '|' + ops.join('|');
+    if ($('ops').dataset.k !== clave) {
+      $('ops').dataset.k = clave;
+      $('ops').innerHTML = ops.map(n => `<button type="button" data-n="${esc(n)}">${caraHTML(n, fotos)}<span>${esc(n)}</span></button>`).join('');
+    }
+    $('ops').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === miVoto));
+    $('estadoVoto').textContent = miVoto ? `Votaste a ${miVoto}. Podés cambiarlo hasta que cierre.` : 'Tocá un nombre para votar.';
+    reloj();
+    return;
+  }
+  clearInterval(tic); tic = null;
+
+  if (fase === 'cerrada') {
+    ver('vCerrada');
+    $('cerradaPremio').textContent = c.premio || '';
+    $('cerradaVoto').textContent = miVoto ? `Tu voto: ${miVoto}` : 'No llegaste a votar en este.';
+    return;
+  }
+  if (fase === 'revelado') {
+    ver('vRevelado');
+    $('revPremio').textContent = c.premio || '';
+    const g = estado.ganadores || [];
+    $('revGanador').textContent = g.length ? g.join(' y ') : 'Sin votos';
+    $('revCara').innerHTML = g.slice(0, 4).map(n => caraHTML(n, fotos)).join('');
+    $('revCara').classList.toggle('varios', g.length > 1);
+    const k = estado.cat + '|' + g.join();
+    if (ultimoRevelado !== k) { ultimoRevelado = k; if (g.length) confeti(3000); }
+  }
+}
+
+function reloj() {
+  const cierra = estado.cierra || 0, dur = estado.duracion || 0;
+  $('barraT').hidden = $('cuenta').hidden = !cierra;
+  if (!cierra) { clearInterval(tic); tic = null; return; }
+  const paso = () => {
+    const resta = Math.max(0, cierra - (Date.now() + offset));
+    $('cuenta').textContent = Math.ceil(resta / 1000);
+    $('cuenta').classList.toggle('poco', resta < 6000);
+    $('barra').style.width = (dur ? resta / dur * 100 : 0) + '%';
+  };
+  paso();
+  if (!tic) tic = setInterval(paso, 250);
+}
+
+$('ops').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b || enviando || estado?.fase !== 'votando') return;
+  const anterior = miVoto;
+  miVoto = b.dataset.n; pintar();
+  enviando = true;
+  try {
+    await set(ref(db, `votos/${estado.cat}/${uid}`), b.dataset.n);
+  } catch (err) {
+    miVoto = anterior; pintar();
+    $('estadoVoto').textContent = 'No se guardó: la votación ya cerró.';
+  } finally { enviando = false; }
+});
+</script>
+</body>
+</html>

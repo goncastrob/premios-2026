@@ -1,0 +1,28 @@
+:root{--bg:#3a0b1c;--bg2:#5c1530;--oro:#f2c14e;--oro2:#ffdf8a;--coral:#ff6b6b;--ink:#fff4e6;--suave:#e9cfc0;--os:#2a0713;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(110% 75% at 50% 0%,var(--bg2),var(--bg) 62%) fixed;color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.anton{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--oro2);outline-offset:3px}
+.btn{min-height:52px;border:0;border-radius:14px;padding:12px 24px;background:var(--oro);color:var(--os);font-weight:700;font-size:17px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sec{background:transparent;color:var(--ink);border:2px solid rgba(255,244,230,.35)}
+.link{background:none;border:0;color:var(--suave);text-decoration:underline;padding:10px 6px;min-height:44px}
+.chico{font-size:14px;color:var(--suave)}
+.oro{color:var(--oro)}
+.error{color:#ffb3b3;min-height:1.5em}
+.trofeo svg{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))}
+.ganador{font-family:Anton,Impact,sans-serif;color:var(--oro);line-height:1;text-shadow:0 6px 40px rgba(242,193,78,.35);overflow-wrap:anywhere}
+.ganador.giro{color:var(--ink);opacity:.75}
+.cuenta{font-family:Anton,sans-serif;color:var(--oro);font-variant-numeric:tabular-nums}
+.cuenta.poco{color:var(--coral)}
+#confeti{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.cara{display:inline-flex;align-items:center;justify-content:center;flex:none;width:72px;height:72px;position:relative}
+.cara img{width:100%;height:100%;display:block}
+.cara.sticker img{object-fit:contain;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.cara.redonda img{object-fit:cover;border-radius:50%;border:4px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.cara.inic{border-radius:50%;background:linear-gradient(145deg,#7a2140,#4a0f24);border:3px solid rgba(255,244,230,.5);font-family:Anton,sans-serif;font-size:26px;color:var(--oro2)}

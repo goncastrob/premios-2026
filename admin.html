@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premios 2026 · Pantalla</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<style>
+body{display:flex;flex-direction:column}
+.barraAdm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:rgba(0,0,0,.25);font-size:14px}
+.barraAdm .esp{flex:1}
+.barraAdm button,.barraAdm select{min-height:40px;border-radius:10px;border:0;background:rgba(255,244,230,.1);color:var(--ink);padding:0 12px;font-size:14px}
+.barraAdm b{font-weight:700;color:var(--oro)}
+#escena{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 5vw;gap:2vh}
+#escena .eti{font-family:Anton,sans-serif;color:var(--oro);font-size:clamp(18px,2.4vw,32px)}
+#escena h1{font-size:clamp(48px,8vw,120px);color:var(--oro)}
+#escena h2{font-size:clamp(38px,6.5vw,100px);max-width:18ch}
+#escena .d{color:var(--suave);font-size:clamp(17px,2vw,28px);max-width:42ch;margin:0}
+#escena .btn{font-size:clamp(17px,1.7vw,24px);padding:16px 36px;min-width:240px}
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5vw;align-items:center;text-align:left;width:min(1200px,100%)}
+.lobby .trofeo{width:clamp(120px,14vw,200px);margin-bottom:2vh}
+.qr{background:#fff;padding:16px;border-radius:18px;width:clamp(200px,26vw,360px);aspect-ratio:1}
+.qr img,.qr canvas{width:100%!important;height:auto!important;display:block}
+.url{font-size:clamp(15px,1.5vw,22px);color:var(--suave);margin-top:10px;overflow-wrap:anywhere;text-align:center}
+.grandeN{font-family:Anton,sans-serif;font-size:clamp(28px,3vw,44px);color:var(--ink)}
+.votando{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:5vw;align-items:center;text-align:left;width:min(1300px,100%)}
+.votando h2{font-size:clamp(34px,5.2vw,84px)}
+.votando .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:3vh}
+.votando .chips>span{display:flex;flex-direction:column;align-items:center;gap:6px;width:clamp(86px,8.2vw,132px);background:rgba(255,244,230,.06);border:1px solid rgba(255,244,230,.14);border-radius:16px;padding:10px 6px 8px;font-size:clamp(13px,1.2vw,18px);line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.votando .chips .cara{width:clamp(52px,5.2vw,86px);height:clamp(52px,5.2vw,86px)}
+.caras{display:flex;justify-content:center;gap:2vw;flex-wrap:wrap}
+.caras .cara{width:clamp(150px,30vh,300px);height:clamp(150px,30vh,300px)}
+.caras .cara.inic{font-size:clamp(48px,8vh,90px)}
+.caras.varios .cara{width:clamp(100px,20vh,200px);height:clamp(100px,20vh,200px)}
+.conCara .ganador{font-size:clamp(44px,7.5vw,120px)}
+.final span .cara{width:34px;height:34px;vertical-align:middle;margin-right:8px}
+.final span .cara.inic{font-size:14px;border-width:2px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 16px}
+.foto{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:14px;background:rgba(0,0,0,.18);text-align:center;font-size:14px}
+.foto .cara{width:84px;height:84px}
+.foto label,.foto button{min-height:40px;border-radius:10px;border:0;background:rgba(255,244,230,.1);padding:8px 12px;font-size:13px;cursor:pointer;width:100%}
+.foto label{background:var(--oro);color:var(--os);font-weight:700}
+.foto input{position:absolute;width:1px;height:1px;opacity:0}
+.lado{text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.5vh}
+.lado .cuenta{font-size:clamp(90px,14vw,220px);line-height:1}
+.lado .qr{width:clamp(110px,11vw,170px);padding:8px;border-radius:12px}
+.ganador{font-size:clamp(56px,11vw,180px);min-height:1.05em}
+.ganador.empate{font-size:clamp(44px,7vw,120px)}
+.ranking{width:min(680px,92vw);display:grid;gap:10px;text-align:left}
+.ranking div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 2.5em;gap:12px;align-items:center;font-size:clamp(15px,1.6vw,22px)}
+.ranking s{display:block;height:14px;border-radius:7px;background:rgba(255,244,230,.35);text-decoration:none}
+.ranking div:first-child s{background:var(--oro)}
+.final{width:min(1100px,100%);display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 28px;text-align:left}
+.final div{border-bottom:1px solid rgba(255,244,230,.15);padding:5px 0}
+.final b{display:block;font-weight:500;color:var(--suave);font-size:15px}
+.final div>span{font-family:Anton,sans-serif;font-size:21px;color:var(--oro)}
+.fin h1{font-size:clamp(40px,5.5vw,80px)!important}
+.rev{gap:1.4vh!important;padding-top:2.5vh!important}
+.rev h2{font-size:clamp(24px,3.4vw,50px)!important;max-width:none!important}
+.rev .caras .cara{width:clamp(110px,25vh,260px);height:clamp(110px,25vh,260px)}
+.rev .caras.varios .cara{width:clamp(90px,18vh,190px);height:clamp(90px,18vh,190px)}
+.rev .conCara .ganador{font-size:clamp(40px,6.5vw,104px);margin-top:1vh}
+.rev .ranking{gap:6px}
+/* login y editor */
+.panel{width:min(760px,100%);margin:4vh auto;padding:0 16px}
+.panel h2{font-size:36px;color:var(--oro);margin-bottom:12px}
+.campo{display:block;margin:12px 0}
+.campo span{display:block;font-size:14px;color:var(--suave);margin-bottom:4px}
+.campo input,.campo textarea{width:100%;border-radius:12px;border:1px solid rgba(255,244,230,.25);background:rgba(0,0,0,.25);padding:12px;font-size:16px}
+.campo textarea{min-height:120px;resize:vertical}
+.cat{border:1px solid rgba(255,244,230,.15);border-radius:14px;padding:12px 14px;margin:10px 0;background:rgba(0,0,0,.15)}
+.cat .fila{display:flex;gap:8px;align-items:center}
+.cat .fila input{flex:1}
+.cat .fila button{min-width:44px;min-height:44px;border-radius:10px;border:0;background:rgba(255,244,230,.1)}
+.cat textarea{min-height:70px}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 40px;position:sticky;bottom:0;padding:12px 0;background:var(--bg)}
+</style>
+</head>
+<body>
+
+<section class="panel" id="vLogin" hidden>
+  <h2>Entrar como admin</h2>
+  <form id="fLogin">
+    <label class="campo"><span>Mail</span><input id="lMail" type="email" autocomplete="username" required></label>
+    <label class="campo"><span>Contraseña</span><input id="lPass" type="password" autocomplete="current-password" required></label>
+    <button class="btn" id="bLogin">Entrar</button>
+    <p class="error" id="eLogin" role="alert"></p>
+  </form>
+</section>
+
+<div class="barraAdm" id="barraAdm" hidden>
+  <span><b id="nConect">0</b> conectados</span>
+  <span id="nVotos"></span>
+  <span class="esp"></span>
+  <select id="irA" aria-label="Ir a un premio"></select>
+  <button type="button" id="bReabrir" hidden>Reabrir votación</button>
+  <button type="button" id="bEditar">Editar premios</button>
+  <button type="button" id="bFull">Pantalla completa</button>
+  <button type="button" id="bSalir">Salir</button>
+</div>
+
+<section id="escena" hidden></section>
+
+<section class="panel" id="vEditor" hidden>
+  <h2>Premios</h2>
+  <label class="campo"><span>Título</span><input id="eTitulo"></label>
+  <label class="campo"><span>Nominados (uno por línea). Se usan en los premios que no tienen opciones propias.</span><textarea id="eNominados"></textarea></label>
+  <p class="chico" style="margin:4px 0 0"><b class="oro">Fotos.</b> Si la subís ya recortada (fondo transparente) queda como sticker; si no, va en un círculo.</p>
+  <div class="fotos" id="eFotos"></div>
+  <p class="chico" id="eFotoMsg" role="status"></p>
+  <label class="campo"><span>Segundos para votar cada premio (0 = sin tiempo, cerrás vos)</span><input id="eSeg" type="number" min="0" max="600" inputmode="numeric"></label>
+  <div id="eCats"></div>
+  <button class="btn sec" type="button" id="bAgregar">Agregar premio</button>
+  <div class="acciones">
+    <button class="btn" type="button" id="bGuardar">Guardar</button>
+    <button class="btn sec" type="button" id="bCerrarEd">Volver a la pantalla</button>
+    <button class="btn sec" type="button" id="bReset">Reiniciar votación</button>
+    <p class="chico" id="eMsg" role="status"></p>
+  </div>
+</section>
+
+<canvas id="confeti"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+import { auth, db, $, esc, catId, opcionesDe, ranking, ganadores, confeti, TROFEO, CATEGORIAS_INICIALES, caraHTML, prepararFoto, fotoKey } from './comun.js';
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { ref, onValue, set, update, remove, get } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+
+let config = null, estado = null, offset = 0, votos = {}, offVotos = null, votosCat = null, presentes = 0, tic = null, revelando = false, escenaK = '', fotos = {}, fotosV = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ahora = () => Date.now() + offset;
+const linkVotar = () => { const u = new URL('./', location.href); if (location.search.includes('emu')) u.search = '?emu'; return u.href; };
+const cats = () => config?.categorias || [];
+const mostrar = id => ['vLogin', 'escena', 'vEditor'].forEach(v => $(v).hidden = v !== id);
+
+/* ---------- sesión ---------- */
+onAuthStateChanged(auth, u => {
+  if (!u || u.isAnonymous) { $('barraAdm').hidden = true; mostrar('vLogin'); return; }
+  $('barraAdm').hidden = false;
+  arrancar();
+});
+$('fLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('bLogin').disabled = true; $('eLogin').textContent = '';
+  try { await signInWithEmailAndPassword(auth, $('lMail').value.trim(), $('lPass').value); }
+  catch (err) { $('eLogin').textContent = 'Mail o contraseña incorrectos.'; }
+  finally { $('bLogin').disabled = false; }
+});
+$('bSalir').onclick = () => signOut(auth);
+
+let arrancado = false;
+function arrancar() {
+  if (arrancado) return; arrancado = true;
+  mostrar('escena');
+  onValue(ref(db, '.info/serverTimeOffset'), s => offset = s.val() || 0);
+  onValue(ref(db, 'presentes'), s => { presentes = s.size; $('nConect').textContent = presentes; contar(); });
+  onValue(ref(db, 'config'), async s => {
+    config = s.val();
+    if (!config) { config = { titulo: 'Premios 2026', segundos: 30, nominados: [], categorias: CATEGORIAS_INICIALES }; await set(ref(db, 'config'), config); return; }
+    $('irA').innerHTML = '<option value="">Ir a…</option><option value="-1">Inicio</option>' + cats().map((c, i) => `<option value="${i}">${i + 1}. ${esc(c.premio)}</option>`).join('') + '<option value="fin">Resumen final</option>';
+    render(true);
+  });
+  onValue(ref(db, 'estado'), s => { estado = s.val() || { fase: 'espera' }; render(); });
+  onValue(ref(db, 'fotos'), s => { fotos = s.val() || {}; fotosV++; if (!$('vEditor').hidden) pintarFotos(); else if (!revelando) render(true); });
+  setInterval(() => { if (estado?.fase === 'votando' && estado.cierra && ahora() >= estado.cierra) cerrar(); }, 500);
+}
+
+function escucharVotos(cat) {
+  if (votosCat === cat) return;
+  if (offVotos) offVotos();
+  votosCat = cat; votos = {};
+  offVotos = onValue(ref(db, 'votos/' + cat), s => { votos = s.val() || {}; contar(); });
+}
+function contar() {
+  const n = Object.keys(votos).length;
+  $('nVotos').textContent = ['votando', 'cerrada'].includes(estado?.fase) ? `· ${n} votaron` : '';
+  const el = $('sVotos'); if (el) el.textContent = `${n} de ${presentes} votaron`;
+}
+
+/* ---------- acciones ---------- */
+const abrir = i => {
+  const seg = Number(config.segundos) || 0;
+  revelando = false;
+  return set(ref(db, 'estado'), { fase: 'votando', i, cat: catId(i), cierra: seg ? ahora() + seg * 1000 : 0, duracion: seg * 1000 });
+};
+const cerrar = () => update(ref(db, 'estado'), { fase: 'cerrada', cierra: 0 });
+async function revelar() {
+  if (revelando) return; revelando = true;
+  const i = estado.i, cat = estado.cat;
+  const snap = await get(ref(db, 'votos/' + cat));
+  const rk = ranking(snap.val() || {}, opcionesDe(config, i));
+  const g = ganadores(rk);
+  await set(ref(db, 'resultados/' + cat), { premio: cats()[i].premio, ganadores: g, ranking: rk });
+  const box = $('rev');
+  if (g.length && !reduce && box) {
+    $('escena').classList.add('rev');
+    const linea = $('escena').querySelector('.d'); if (linea) linea.hidden = true;
+    await girar(box, opcionesDe(config, i));
+  }
+  await update(ref(db, 'estado'), { fase: 'revelado', ganadores: g });
+  revelando = false;
+}
+const siguiente = () => estado.i + 1 < cats().length ? abrir(estado.i + 1) : set(ref(db, 'estado'), { fase: 'fin' });
+const girar = (box, nombres) => new Promise(ok => {
+  box.innerHTML = '<div class="caras" id="giroCara"></div><p class="ganador giro" id="giro"></p>';
+  box.classList.add('conCara');
+  let t = 0, paso = 70, previo = -1;
+  const f = () => {
+    let k; do { k = Math.floor(Math.random() * nombres.length); } while (nombres.length > 1 && k === previo);
+    previo = k; $('giro').textContent = nombres[k]; $('giroCara').innerHTML = caraHTML(nombres[k], fotos);
+    t += paso; paso *= 1.09; t < 2800 ? setTimeout(f, paso) : ok();
+  };
+  f();
+});
+
+$('irA').onchange = e => {
+  const v = e.target.value; e.target.value = '';
+  if (v === '') return;
+  if (v === 'fin') set(ref(db, 'estado'), { fase: 'fin' });
+  else if (v === '-1') set(ref(db, 'estado'), { fase: 'espera' });
+  else abrir(Number(v));
+};
+$('bReabrir').onclick = () => abrir(estado.i);
+$('bFull').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); };
+addEventListener('keydown', e => {
+  if (!$('escena').hidden && (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) {
+    e.preventDefault(); $('accion')?.click();
+  }
+});
+
+/* ---------- escena ---------- */
+function render(forzar) {
+  if (!config || !estado || $('escena').hidden && !forzar) return;
+  const f = estado.fase || 'espera', i = estado.i ?? 0, c = cats()[i] || {};
+  if (f === 'votando' || f === 'cerrada' || f === 'revelado') escucharVotos(estado.cat || catId(i));
+  $('bReabrir').hidden = !(f === 'cerrada' || f === 'revelado');
+  const k = [f, i, estado.cierra, (estado.ganadores || []).join(), JSON.stringify(c), config.titulo, fotosV].join('|');
+  if (k === escenaK && !forzar) return;
+  if (revelando && f === 'cerrada') return; // no pisar la animación
+  escenaK = k;
+  clearInterval(tic); tic = null;
+  const E = $('escena');
+  E.classList.toggle('rev', f === 'revelado');
+  E.classList.toggle('fin', f === 'fin');
+  const total = cats().length;
+
+  if (f === 'espera') {
+    E.innerHTML = `<div class="lobby"><div><div class="trofeo">${TROFEO}</div><h1>${esc(config.titulo || 'Premios 2026')}</h1>
+      <p class="d" style="margin:2vh 0 4vh">Escaneá el código con el celu para votar. ${total} premios, voto anónimo.</p>
+      <button class="btn" id="accion" type="button">Empezar</button></div>
+      <div><div class="qr" id="qr"></div><p class="url">${esc(linkVotar())}</p><p class="grandeN" style="text-align:center"><span id="lConect">${presentes}</span> conectados</p></div></div>`;
+    qr($('qr'));
+    $('accion').onclick = () => abrir(0);
+    const t = setInterval(() => { const el = $('lConect'); if (!el) return clearInterval(t); el.textContent = presentes; }, 500);
+    return;
+  }
+  if (f === 'fin') {
+    get(ref(db, 'resultados')).then(s => {
+      const r = s.val() || {};
+      const filas = cats().map((x, j) => ({ premio: x.premio, g: (r[catId(j)] || {}).ganadores || [] }));
+      const cuenta = {}; filas.forEach(x => x.g.forEach(n => cuenta[n] = (cuenta[n] || 0) + 1));
+      const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1]);
+      const mas = top.length && top[0][1] > 1 ? top.filter(x => x[1] === top[0][1]).map(x => x[0]) : [];
+      E.innerHTML = `<p class="eti">Fin de la ceremonia</p><h1>¡Feliz 2027!</h1>
+        ${mas.length ? `<p class="d">La figura de la noche: <b class="oro">${mas.map(esc).join(' y ')}</b>, con ${top[0][1]} premios.</p>` : ''}
+        <div class="final">${filas.map(x => `<div><b>${esc(x.premio)}</b><span>${x.g.length ? x.g.map(n => caraHTML(n, fotos) + esc(n)).join(' y ') : '—'}</span></div>`).join('')}</div>`;
+      confeti(4000);
+    });
+    return;
+  }
+  const cab = `<p class="eti">Premio ${i + 1} de ${total}</p><h2>${esc(c.premio)}</h2>`;
+  if (f === 'votando') {
+    E.innerHTML = `<div class="votando"><div>${cab}<p class="d" style="margin-top:2vh">${esc(c.desc)}</p>
+      <div class="chips">${opcionesDe(config, i).map(n => `<span>${caraHTML(n, fotos)}${esc(n)}</span>`).join('')}</div></div>
+      <div class="lado"><div class="cuenta" id="cuenta">${estado.cierra ? '' : 'Votá'}</div><p class="grandeN" id="sVotos"></p>
+      <button class="btn" id="accion" type="button">Cerrar votación</button><div class="qr" id="qr"></div></div></div>`;
+    qr($('qr')); contar();
+    $('accion').onclick = cerrar;
+    if (estado.cierra) {
+      const paso = () => { const r = Math.max(0, estado.cierra - ahora()), el = $('cuenta'); if (!el) return; el.textContent = Math.ceil(r / 1000); el.classList.toggle('poco', r < 6000); };
+      paso(); tic = setInterval(paso, 250);
+    }
+    return;
+  }
+  if (f === 'cerrada') {
+    E.innerHTML = `${cab}<p class="d">Votación cerrada · <span id="sVotos"></span></p><div id="rev"><button class="btn" id="accion" type="button">Revelar ganador</button></div>`;
+    contar();
+    $('accion').onclick = revelar;
+    return;
+  }
+  if (f === 'revelado') {
+    const g = estado.ganadores || [];
+    get(ref(db, 'resultados/' + estado.cat)).then(s => {
+      const rk = (s.val() || {}).ranking || [], top = rk[0]?.votos || 1;
+      const el = $('rk'); if (!el) return;
+      el.innerHTML = rk.slice(0, 3).map(x => `<div><span>${esc(x.nombre)}</span><s style="width:${Math.max(4, x.votos / top * 100)}%"></s><span>${x.votos}</span></div>`).join('');
+    });
+    E.innerHTML = `${cab}<div class="conCara">${g.length ? `<div class="caras ${g.length > 1 ? 'varios' : ''}">${g.slice(0, 4).map(n => caraHTML(n, fotos)).join('')}</div>` : ''}<p class="ganador ${g.length > 1 ? 'empate' : ''}">${g.length ? g.map(esc).join(' y ') : 'Sin votos'}</p>
+      </div>${g.length > 1 ? '<p class="d">¡Empate!</p>' : ''}<div class="ranking" id="rk"></div>
+      <button class="btn" id="accion" type="button">${i + 1 < total ? 'Siguiente premio' : 'Ver resumen final'}</button>`;
+    $('accion').onclick = siguiente;
+    if (g.length) confeti(3500);
+  }
+}
+function qr(el) {
+  if (!el) return;
+  if (!window.QRCode) { el.textContent = linkVotar(); el.style.cssText = 'color:#000;aspect-ratio:auto;font-size:14px'; return; }
+  new QRCode(el, { text: linkVotar(), width: 512, height: 512, colorDark: '#2a0713', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+}
+
+/* ---------- editor ---------- */
+let borrador = [];
+$('bEditar').onclick = () => {
+  $('eTitulo').value = config.titulo || '';
+  $('eNominados').value = (config.nominados || []).join('\n');
+  $('eSeg').value = config.segundos ?? 30;
+  borrador = cats().map(c => ({ premio: c.premio, desc: c.desc || '', opciones: (c.opciones || []).join('\n') }));
+  pintarCats(); pintarFotos(); $('eMsg').textContent = ''; $('eFotoMsg').textContent = '';
+  mostrar('vEditor');
+};
+function pintarCats() {
+  $('eCats').innerHTML = borrador.map((c, i) => `<div class="cat" data-i="${i}">
+    <div class="fila"><input data-f="premio" value="${esc(c.premio)}" aria-label="Nombre del premio ${i + 1}" placeholder="Nombre del premio">
+    <button type="button" data-a="sube" aria-label="Subir">↑</button><button type="button" data-a="baja" aria-label="Bajar">↓</button><button type="button" data-a="borra" aria-label="Borrar">✕</button></div>
+    <label class="campo"><span>Descripción</span><input data-f="desc" value="${esc(c.desc)}"></label>
+    <label class="campo"><span>Opciones propias (una por línea). Vacío = usa la lista de nominados.</span><textarea data-f="opciones">${esc(c.opciones)}</textarea></label></div>`).join('');
+}
+$('eCats').addEventListener('input', e => { const d = e.target.closest('.cat'); if (d && e.target.dataset.f) borrador[d.dataset.i][e.target.dataset.f] = e.target.value; if (e.target.dataset.f === 'opciones') pintarFotosLuego(); });
+$('eNominados').addEventListener('input', () => pintarFotosLuego());
+let tFotos;
+const pintarFotosLuego = () => { clearTimeout(tFotos); tFotos = setTimeout(pintarFotos, 400); };
+function nombresTodos() { return [...new Set([...$('eNominados').value.split('\n'), ...borrador.flatMap(c => String(c.opciones).split('\n'))].map(s => s.trim()).filter(Boolean))]; }
+function pintarFotos() {
+  const ns = nombresTodos();
+  $('eFotos').innerHTML = ns.length ? ns.map((n, j) => `<div class="foto">${caraHTML(n, fotos)}<span>${esc(n)}</span>
+    <label for="f${j}">${fotos[fotoKey(n)] ? 'Cambiar foto' : 'Subir foto'}</label><input id="f${j}" type="file" accept="image/*" data-n="${esc(n)}">
+    ${fotos[fotoKey(n)] ? `<button type="button" data-quitar="${esc(n)}">Quitar</button>` : ''}</div>`).join('') : '<p class="chico">Cargá los nominados y aparecen acá para ponerles foto.</p>';
+}
+$('eFotos').addEventListener('change', async e => {
+  const inp = e.target; if (!inp.files || !inp.files[0]) return;
+  const n = inp.dataset.n;
+  $('eFotoMsg').textContent = `Subiendo la foto de ${n}…`;
+  try {
+    const f = await prepararFoto(inp.files[0]);
+    await set(ref(db, 'fotos/' + fotoKey(n)), f);
+    $('eFotoMsg').textContent = `Listo: ${n} ${f.recorte ? '(sticker)' : '(foto redonda)'}.`;
+  } catch (err) { $('eFotoMsg').textContent = 'No se pudo subir: ' + err.message; }
+});
+$('eFotos').addEventListener('click', e => { const n = e.target.dataset.quitar; if (n) remove(ref(db, 'fotos/' + fotoKey(n))); });
+$('eCats').addEventListener('click', e => {
+  const a = e.target.dataset.a, d = e.target.closest('.cat'); if (!a || !d) return;
+  const i = +d.dataset.i;
+  if (a === 'borra') borrador.splice(i, 1);
+  if (a === 'sube' && i) [borrador[i - 1], borrador[i]] = [borrador[i], borrador[i - 1]];
+  if (a === 'baja' && i < borrador.length - 1) [borrador[i + 1], borrador[i]] = [borrador[i], borrador[i + 1]];
+  pintarCats();
+});
+$('bAgregar').onclick = () => { borrador.push({ premio: '', desc: '', opciones: '' }); pintarCats(); $('eCats').lastElementChild.querySelector('input').focus(); };
+const lineas = t => [...new Set(String(t).split('\n').map(s => s.trim()).filter(Boolean))];
+$('bGuardar').onclick = async () => {
+  const nuevo = {
+    titulo: $('eTitulo').value.trim() || 'Premios 2026',
+    segundos: Math.max(0, Math.min(600, Number($('eSeg').value) || 0)),
+    nominados: lineas($('eNominados').value),
+    categorias: borrador.filter(c => c.premio.trim()).map(c => ({ premio: c.premio.trim(), desc: c.desc.trim(), opciones: lineas(c.opciones) })),
+  };
+  const sinOps = nuevo.categorias.filter((c, i) => !opcionesDe(nuevo, i).length).length;
+  await set(ref(db, 'config'), nuevo);
+  $('eMsg').textContent = sinOps ? `Guardado. Ojo: ${sinOps} premio(s) no tienen opciones; cargá la lista de nominados.` : 'Guardado.';
+};
+$('bCerrarEd').onclick = () => { mostrar('escena'); render(true); };
+let resetArmado = false;
+$('bReset').onclick = async () => {
+  if (!resetArmado) { resetArmado = true; $('bReset').textContent = '¿Seguro? Borra todos los votos'; setTimeout(() => { resetArmado = false; $('bReset').textContent = 'Reiniciar votación'; }, 4000); return; }
+  resetArmado = false; $('bReset').textContent = 'Reiniciar votación';
+  await Promise.all([remove(ref(db, 'votos')), remove(ref(db, 'resultados')), set(ref(db, 'estado'), { fase: 'espera' })]);
+  $('eMsg').textContent = 'Listo: votos borrados y vuelta al inicio.';
+};
+</script>
+</body>
+</html>

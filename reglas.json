@@ -1,0 +1,41 @@
+{
+  "rules": {
+    "config": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'MAIL_DEL_ADMIN'"
+    },
+    "fotos": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'MAIL_DEL_ADMIN'",
+      "$k": {
+        ".validate": "newData.child('img').isString() && newData.child('img').val().length < 300000"
+      }
+    },
+    "estado": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'MAIL_DEL_ADMIN'"
+    },
+    "resultados": {
+      ".read": "auth != null && auth.token.email === 'MAIL_DEL_ADMIN'",
+      ".write": "auth != null && auth.token.email === 'MAIL_DEL_ADMIN'"
+    },
+    "presentes": {
+      ".read": "auth != null && auth.token.email === 'MAIL_DEL_ADMIN'",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isBoolean()"
+      }
+    },
+    "votos": {
+      ".read": "auth != null && auth.token.email === 'MAIL_DEL_ADMIN'",
+      ".write": "auth != null && auth.token.email === 'MAIL_DEL_ADMIN'",
+      "$cat": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && root.child('estado/fase').val() === 'votando' && root.child('estado/cat').val() === $cat",
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        }
+      }
+    }
+  }
+}
