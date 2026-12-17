@@ -1,11 +1,11 @@
 // ====== PEGÁ ACÁ LA CONFIGURACIÓN DE TU PROYECTO DE FIREBASE ======
 // Firebase → Configuración del proyecto → Tus apps → Web → firebaseConfig
 export const FIREBASE_CONFIG = {
-  apiKey: 'PEGAR',
-  authDomain: 'PEGAR.firebaseapp.com',
-  databaseURL: 'https://PEGAR-default-rtdb.firebaseio.com',
-  projectId: 'PEGAR',
-  appId: 'PEGAR',
+  apiKey: 'AIzaSyC260M7gdf-2l7VIx4Pwq7UHD-j9Y-TkIk',
+  authDomain: 'votacion-c73e5.firebaseapp.com',
+  databaseURL: 'https://votacion-c73e5-default-rtdb.firebaseio.com',
+  projectId: 'votacion-c73e5',
+  appId: '1:858049038693:web:374240f4ed14a2736ef98c',
 };
 // ===================================================================
 
